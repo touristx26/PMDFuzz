@@ -23,7 +23,7 @@ grep -i huge /proc/meminfo
 # 源码
 wget https://fast.dpdk.org/rel/dpdk-24.11.7.tar.xz && tar -xf dpdk-24.11.7.tar.xz
 git clone https://atomgit.com/tourist/dpdk.git -b hinic3_master hinic3
-git clone <PMDFuzz 仓库地址> pmdfuzz && cd pmdfuzz
+git clone -b pmdfuzz-initial https://github.com/touristx26/PMDFuzz.git pmdfuzz && cd pmdfuzz
 pip install -e .
 ```
 
