@@ -1,0 +1,10 @@
+# Keep line endings stable: this repo is edited on Windows and run on Linux.
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.mk text eol=lf
+Makefile text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf

@@ -1,0 +1,32 @@
+# Campaign against the no-hardware backend (pmdfuzz-mock).
+#
+#   pmdfuzz run pmdfuzz/sched/examples/campaign-mock.yaml
+#
+# The mock port has no wire: it is fed mbufs directly and its receive path is
+# driven by injecting completion entries. The campaign therefore runs two
+# kinds of cases, both from the same seed corpus:
+#
+#   TX      arbitrary mbufs into hinic3_xmit_pkts, then the PMD's free path
+#   INJECT  arbitrary completion entries into the fake ring, then the PMD's
+#           receive function; the resulting mbufs are checked against what
+#           the entry says
+#
+# The inventory entry needs flags 16 (FZ_OPEN_F_MOCK) and a build that points
+# at pmdfuzz-mock; "model" and "rx_cqe_compact_en" choose the NIC model and
+# the completion-entry layout.
+
+name: mock0
+group: mock0
+mode: sync
+
+# coverage: the mock backend is cheap to run with an instrumented DPDK build
+# (scripts/build_mock.sh ... --cov), so let new basic blocks steer the loop.
+strategy: coverage
+
+duration_s: 600
+max_cases: 0
+max_findings: 0
+seed: 1
+stop_on_finding: false
+minimize: true
+replay_on_fault: true

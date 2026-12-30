@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pmdfuzz"
+version = "0.1.0"
+description = "Fuzzing console for DPDK PMDs (hinic3): mbuf, offload, control plane"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "BSD-3-Clause" }
+dependencies = []
+
+[project.optional-dependencies]
+yaml = ["PyYAML>=5.1"]
+scapy = ["scapy>=2.4"]
+dev = ["pytest>=7", "ziglang>=0.11"]
+
+[project.scripts]
+pmdfuzz = "pmdfuzz.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pmdfuzz*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/py"]
+pythonpath = ["."]

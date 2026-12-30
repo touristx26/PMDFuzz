@@ -1,0 +1,78 @@
+# Example PMDFuzz inventory.
+#
+#   export PMDFUZZ_INVENTORY=pmdfuzz/agent/examples/inventory.yaml
+#   pmdfuzz hosts --check
+#   pmdfuzz ports --caps
+#   pmdfuzz probe --group g0
+#
+# Hosts run the supervisor (pmdfuzz-supervisor); "builds" maps a build id to
+# the worker binary the supervisor should start for that build.
+
+hosts:
+  A:
+    addr: 10.0.0.1
+    port: 5199
+    user: root
+    ssh_opts: ["-o", "BatchMode=yes"]
+    supervisor: /opt/pmdfuzz/bin/pmdfuzz-supervisor
+    builds:
+      rel: /opt/pmdfuzz/builds/rel/pmdfuzz-worker
+      asan: /opt/pmdfuzz/builds/asan/pmdfuzz-worker
+      mock: /opt/pmdfuzz/bin/pmdfuzz-mock
+  B:
+    addr: 10.0.0.2
+    port: 5199
+    user: root
+    supervisor: /opt/pmdfuzz/bin/pmdfuzz-supervisor
+    builds:
+      rel: /opt/pmdfuzz/builds/rel/pmdfuzz-worker
+
+ports:
+  # Two ends of a direct cable.
+  A0:
+    host: A
+    bdf: "0000:3b:00.0"
+    build: rel
+    watchdog_ms: 30000
+  B0:
+    host: B
+    bdf: "0000:3b:00.0"
+    build: rel
+  # A second pair behind a switch, one port on the sanitizer build.
+  A1:
+    host: A
+    bdf: "0000:3b:00.1"
+    build: asan
+  B1:
+    host: B
+    bdf: "0000:3b:00.1"
+    build: rel
+  # The no-hardware backend. "bdf" is only a label; flags 16 is FZ_OPEN_F_MOCK.
+  # model: sp620 | sp560 | sp230. rx_cqe_compact_en: 1 (default) selects the
+  # integrated completion entry, 0 the ring entries.
+  M0:
+    host: A
+    bdf: "mock0"
+    build: mock
+    flags: 16
+    eal_extra: "model=sp620 rx_cqe_compact_en=0"
+
+groups:
+  # "pair": one sender, one receiver. "fanout": one sender, the rest receive.
+  # "loop": a single port that receives what it sends (loopback plug).
+  # "txonly": a single port with nothing to receive from; send path only.
+  cable0:
+    ports: [A0, B0]
+    mode: pair
+  switch0:
+    ports: [A1, B1]
+    mode: pair
+  # A port with no cable: build, send, reclaim. Leaks, canary damage and
+  # crashes are still found.
+  solo0:
+    ports: [A0]
+    mode: txonly
+  # A mock port: no cable, no receiver. It is fed mbufs and completion entries.
+  mock0:
+    ports: [M0]
+    mode: txonly

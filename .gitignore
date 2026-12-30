@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Machine-specific dev tooling config (DPDK header tree for scripts/devcheck.py)
+devcheck.json
+
+# Run artifacts
+/runs/
+/corpus/
+/crashes/
+/findings/
+
+# Editors
+.vscode/
+.idea/
+*.swp

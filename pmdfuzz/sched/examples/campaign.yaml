@@ -1,0 +1,35 @@
+# Campaign against two cabled ports (or two ports behind a switch).
+#
+#   pmdfuzz run pmdfuzz/sched/examples/campaign.yaml
+#
+# The group names a set of ports in the inventory; how they are connected is
+# the tester's business. "pmdfuzz probe --group cable0" measures which of
+# them really reach each other.
+
+name: cable0
+group: cable0
+
+# sync: one case at a time, exact attribution (a few hundred cases a second).
+# batch: several cases per batch, bisected when a batch reports anomalies.
+mode: sync
+batch_size: 16
+
+# blackbox: anomalies and RX shapes drive the loop; works on a release build.
+# coverage: coverage-guided; needs a worker built with --cov (white box).
+# control:  port settings and operation sequences only (control plane).
+strategy: blackbox
+
+duration_s: 3600      # 0 = no time limit
+max_cases: 0          # 0 = no limit
+max_findings: 0       # 0 = no limit
+seed: 1
+
+stop_on_finding: false
+minimize: true         # shrink a confirmed finding before storing it
+replay_on_fault: true  # replay a crashing case after the worker is back
+rx_window_us: 200000   # receive window per case (microseconds)
+
+# Seeds: case files or directories. Without this the generator's corpus is
+# used (every template the PMD supports, in several segment shapes).
+# seeds:
+#   - seeds/
